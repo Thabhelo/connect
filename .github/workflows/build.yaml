@@ -7,15 +7,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
 
       - run: bun install --frozen-lockfile
 
@@ -36,7 +39,7 @@ jobs:
           bun run build:gallery -- "${args[@]}"
 
       - name: Upload built project
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           path: ./dist
           retention-days: 1
@@ -45,7 +48,7 @@ jobs:
       - name: Upload directly viewable gallery report
         if: github.event_name == 'pull_request'
         id: gallery-artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           path: ${{ runner.temp }}/connect-gallery.html
           archive: false
